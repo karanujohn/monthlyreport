@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafeStart Driving School - Monthly Financial Reports</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #1e40af;
+            --accent-color: #3b82f6;
+            --light-bg: #f8fafc;
+            --border-color: #e2e8f0;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            min-height: 100vh;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        
+        .table-responsive {
+            overflow-x: auto;
+        }
+        
+        .table th {
+            background-color: #f1f5f9;
+            font-weight: 600;
+            padding: 12px 16px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        
+        .table td {
+            padding: 12px 16px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .btn {
+            transition: all 0.2s ease;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(135deg, var(--secondary-color), var(--primary-color));
+            transform: translateY(-1px);
+        }
+        
+        .highlight {
+            background-color: #dbeafe;
+            font-weight: 600;
+        }
+        
+        .print-only {
+            display: none;
+        }
+        
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            body {
+                background: white !important;
+            }
+            .card {
+                box-shadow: none !important;
+                border: 1px solid #000 !important;
+            }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header -->
+        <header class="text-center mb-8 fade-in">
+            <div class="flex items-center justify-center mb-4">
+                <div class="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center mr-4">
+                    <i class="fas fa-car text-white text-2xl"></i>
+                </div>
+                <h1 class="text-4xl font-bold text-gray-800">SafeStart Driving School</h1>
+            </div>
+            <p class="text-xl text-gray-600">Monthly Financial Reporting System</p>
+        </header>
+
+        <!-- Main Dashboard -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+            <!-- Quick Stats -->
+            <div class="card p-6 text-center">
+                <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-users text-blue-600 text-xl"></i>
+                </div>
+                <h3 class="text-2xl font-semibold text-gray-800" id="totalStudents">0</h3>
+                <p class="text-gray-600">Total Students</p>
+            </div>
+
+            <div class="card p-6 text-center">
+                <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-money-bill-wave text-green-600 text-xl"></i>
+                </div>
+                <h3 class="text-2xl font-semibold text-gray-800" id="totalRevenue">₦0</h3>
+                <p class="text-gray-600">Total Revenue</p>
+            </div>
+
+            <div class="card p-6 text-center">
+                <div class="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-file-invoice-dollar text-red-600 text-xl"></i>
+                </div>
+                <h3 class="text-2xl font-semibold text-gray-800" id="totalBalance">₦0</h3>
+                <p class="text-gray-600">Outstanding Balance</p>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="mb-6">
+            <div class="flex space-x-1 bg-gray-100 p-1 rounded-lg no-print">
+                <button class="tab-btn px-6 py-3 rounded-md font-medium transition-colors duration-200 bg-white text-blue-600 shadow-sm" data-tab="students">
+                    <i class="fas fa-user-graduate mr-2"></i>Students
+                </button>
+                <button class="tab-btn px-6 py-3 rounded-md font-medium transition-colors duration-200 text-gray-600 hover:text-blue-600" data-tab="payments">
+                    <i class="fas fa-credit-card mr-2"></i>Payments
+                </button>
+                <button class="tab-btn px-6 py-3 rounded-md font-medium transition-colors duration-200 text-gray-600 hover:text-blue-600" data-tab="expenses">
+                    <i class="fas fa-receipt mr-2"></i>Expenses
+                </button>
+                <button class="tab-btn px-6 py-3 rounded-md font-medium transition-colors duration-200 text-gray-600 hover:text-blue-600" data-tab="reports">
+                    <i class="fas fa-chart-bar mr-2"></i>Reports
+                </button>
+            </div>
+        </div>
+
+        <!-- Students Section -->
+        <div id="students-tab" class="tab-content fade-in">
+            <div class="card p-6 mb-6">
+                <h2 class="text-2xl font-semibold mb-4 text-gray-800">Add New Student</h2>
+                <form id="studentForm" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Full Name</label>
+                        <input type="text" id="studentName" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Registration Date</label>
+                        <input type="date" id="registrationDate" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Course Fee (₦)</label>
+                        <input type="number" id="courseFee" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Charge Notes</label>
+                        <textarea id="chargeNotes" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent" rows="2" placeholder="Reason for specific charges..."></textarea>
+                    </div>
+                    <div class="md:col-span-2">
+                        <button type="submit" class="btn btn-primary px-6 py-3 text-white rounded-md font-semibold">
+                            <i class="fas fa-plus mr-2"></i>Register Student
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-2xl font-semibold text-gray-800">Students List</h2>
+                    <div class="flex space-x-2">
+                        <input type="text" id="studentSearch" placeholder="Search students..." class="px-4 py-2 border border-gray-300 rounded-md">
+                        <button class="px-4 py-2 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200">
+                            <i class="fas fa-filter"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table w-full" id="studentsTable">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Reg Date</th>
+                                <th>Course Fee</th>
+                                <th>Paid</th>
+                                <th>Balance</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentsList">
+                            <!-- Students will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payments Section -->
+        <div id="payments-tab" class="tab-content hidden fade-in">
+            <div class="card p-6 mb-6">
+                <h2 class="text-2xl font-semibold mb-4 text-gray-800">Record Payment</h2>
+                <form id="paymentForm" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Select Student</label>
+                        <select id="paymentStudent" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent" required>
+                            <option value="">Choose a student...</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Payment Date</label>
+                        <input type="date" id="paymentDate" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Amount (₦)</label>
+                        <input type="number" id="paymentAmount" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Payment Method</label>
+                        <select id="paymentMethod" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            <option value="Cash">Cash</option>
+                            <option value="Bank Transfer">Bank Transfer</option>
+                            <option value="POS">POS</option>
+                            <option value="Mobile Money">Mobile Money</option>
+                        </select>
+                    </div>
+                    <div class="md:col-span-2">
+                        <button type="submit" class="btn btn-primary px-6 py-3 text-white rounded-md font-semibold">
+                            <i class="fas fa-money-bill-wave mr-2"></i>Record Payment
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-2xl font-semibold text-gray-800">Payment History</h2>
+                    <div class="flex space-x-2">
+                        <input type="month" id="paymentMonthFilter" class="px-4 py-2 border border-gray-300 rounded-md">
+                        <button class="px-4 py-2 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200">
+                            <i class="fas fa-filter"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table w-full" id="paymentsTable">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Date</th>
+                                <th>Amount</th>
+                                <th>Method</th>
+                                <th>Month</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="paymentsList">
+                            <!-- Payments will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Expenses Section -->
+        <div id="expenses-tab" class="tab-content hidden fade-in">
+            <div class="card p-6 mb-6">
+                <h2 class="text-2xl font-semibold mb-4 text-gray-800">Record Expense</h2>
+                <form id="expenseForm" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Select Student</label>
+                        <select id="expenseStudent" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            <option value="">General Expense (No Student)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Expense Date</label>
+                        <input type="date" id="expenseDate" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Expense Type</label>
+                        <select id="expenseType" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent" required>
+                            <option value="">Select type...</option>
+                            <option value="PDL Booking">PDL Booking (₦750)</option>
+                            <option value="Test Booking">Test Booking (₦1050)</option>
+                            <option value="Fuel">Fuel</option>
+                            <option value="Maintenance">Vehicle Maintenance</option>
+                            <option value="Other">Other Expense</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Amount (₦)</label>
+                        <input type="number" id="expenseAmount" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent" required>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Description</label>
+                        <textarea id="expenseDescription" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent" rows="2" placeholder="Expense details..."></textarea>
+                    </div>
+                    <div class="md:col-span-2">
+                        <button type="submit" class="btn btn-primary px-6 py-3 text-white rounded-md font-semibold">
+                            <i class="fas fa-receipt mr-2"></i>Record Expense
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-2xl font-semibold text-gray-800">Expense Records</h2>
+                    <div class="flex space-x-2">
+                        <input type="month" id="expenseMonthFilter" class="px-4 py-2 border border-gray-300 rounded-md">
+                        <button class="px-4 py-2 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200">
+                            <i class="fas fa-filter"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table w-full" id="expensesTable">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Date</th>
+                                <th>Type</th>
+                                <th>Amount</th>
+                                <th>Description</th>
+                                <th>Month</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="expensesList">
+                            <!-- Expenses will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reports Section -->
+        <div id="reports-tab" class="tab-content hidden fade-in">
+            <div class="card p-6 mb-6">
+                <h2 class="text-2xl font-semibold mb-4 text-gray-800">Generate Monthly Report</h2>
+                <form id="reportForm" class="flex flex-wrap items-end gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Select Month</label>
+                        <input type="month" id="reportMonth" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent" required>
+                    </div>
+                    <div>
+                        <button type="submit" class="btn btn-primary px-6 py-3 text-white rounded-md font-semibold">
+                            <i class="fas fa-file-pdf mr-2"></i>Generate Report
+                        </button>
+                    </div>
+                    <div>
+                        <button type="button" id="printReport" class="px-6 py-3 bg-gray-600 text-white rounded-md font-semibold hover:bg-gray-700">
+                            <i class="fas fa-print mr-2"></i>Print Report
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card p-6">
+                <div id="reportContent">
+                    <div class="text-center mb-8 print-only">
+                        <h1 class="text-3xl font-bold">SafeStart Driving School</h1>
+                        <p class="text-xl text-gray-600">Monthly Financial Report</p>
+                        <p class="text-lg" id="reportPeriod">Month: Loading...</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                        <div class="bg-blue-50 p-4 rounded-lg">
+                            <h3 class="font-semibold text-blue-800 mb-2">Total Revenue</h3>
+                            <p class="text-2xl font-bold text-blue-600" id="reportRevenue">₦0</p>
+                        </div>
+                        <div class="bg-green-50 p-4 rounded-lg">
+                            <h3 class="font-semibold text-green-800 mb-2">Total Expenses</h3>
+                            <p class="text-2xl font-bold text-green-600" id="reportExpenses">₦0</p>
+                        </div>
+                        <div class="bg-purple-50 p-4 rounded-lg">
+                            <h3 class="font-semibold text-purple-800 mb-2">Net Income</h3>
+                            <p class="text-2xl font-bold text-purple-600" id="reportNetIncome">₦0</p>
+                        </div>
+                    </div>
+
+                    <div class="mb-8">
+                        <h3 class="text-xl font-semibold mb-4 text-gray-800">Student Balances</h3>
+                        <div class="table-responsive">
+                            <table class="table w-full" id="reportBalances">
+                                <thead>
+                                    <tr>
+                                        <th>Student</th>
+                                        <th>Course Fee</th>
+                                        <th>Total Paid</th>
+                                        <th>Balance</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="reportBalancesBody">
+                                    <!-- Will be populated by JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="mb-8">
+                        <h3 class="text-xl font-semibold mb-4 text-gray-800">Payment Details</h3>
+                        <div class="table-responsive">
+                            <table class="table w-full" id="reportPayments">
+                                <thead>
+                                    <tr>
+                                        <th>Student</th>
+                                        <th>Date</th>
+                                        <th>Amount</th>
+                                        <th>Method</th>
+                                        <th>Month Applied</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="reportPaymentsBody">
+                                    <!-- Will be populated by JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="mb-8">
+                        <h3 class="text-xl font-semibold mb-4 text-gray-800">Expense Details</h3>
+                        <div class="table-responsive">
+                            <table class="table w-full" id="reportExpensesTable">
+                                <thead>
+                                    <tr>
+                                        <th>Student</th>
+                                        <th>Date</th>
+                                        <th>Type</th>
+                                        <th>Amount</th>
+                                        <th>Description</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="reportExpensesBody">
+                                    <!-- Will be populated by JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="bg-gray-50 p-4 rounded-lg">
+                        <h3 class="text-lg font-semibold mb-2 text-gray-800">Summary</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm" id="reportSummary">
+                            <!-- Summary details -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data storage and management
+        class SafeStartManager {
+            constructor() {
+                this.students = JSON.parse(localStorage.getItem('safeStart_students')) || [];
+                this.payments = JSON.parse(localStorage.getItem('safeStart_payments')) || [];
+                this.expenses = JSON.parse(localStorage.getItem('safeStart_expenses')) || [];
+                this.initializeDefaultExpenses();
+            }
+
+            initializeDefaultExpenses() {
+                // Add default expense types if they don't exist
+                const defaultExpenses = [
+                    { type: 'PDL Booking', amount: 750, description: 'Provisional Driving License booking fee' },
+                    { type: 'Test Booking', amount: 1050, description: 'Driving test booking fee' }
+                ];
+                
+                defaultExpenses.forEach(expense => {
+                    const exists = this.expenses.some(e => e.type === expense.type && e.amount === expense.amount);
+                    if (!exists) {
+                        this.expenses.push({
+                            ...expense,
+                            id: Date.now() + Math.random(),
+                            date: new Date().toISOString().split('T')[0],
+                            studentId: null,
+                            studentName: 'Default'
+                        });
+                    }
+                });
+                this.saveExpenses();
+            }
+
+            saveStudents() {
+                localStorage.setItem('safeStart_students', JSON.stringify(this.students));
+            }
+
+            savePayments() {
+                localStorage.setItem('safeStart_payments', JSON.stringify(this.payments));
+            }
+
+            saveExpenses() {
+                localStorage.setItem('safeStart_expenses', JSON.stringify(this.expenses));
+            }
+
+            addStudent(student) {
+                const newStudent = {
+                    id: Date.now(),
+                    ...student,
+                    totalPaid: 0,
+                    balance: student.courseFee,
+                    status: 'Pending'
+                };
+                this.students.push(newStudent);
+                this.saveStudents();
+                return newStudent;
+            }
+
+            addPayment(payment) {
+                const newPayment = {
+                    id: Date.now(),
+                    ...payment,
+                    month: this.getMonthYear(payment.date)
+                };
+                this.payments.push(newPayment);
+                
+                // Update student balance
+                const student = this.students.find(s => s.id === payment.studentId);
+                if (student) {
+                    student.totalPaid += payment.amount;
+                    student.balance = student.courseFee - student.totalPaid;
+                    student.status = student.balance <= 0 ? 'Paid' : 'Pending';
+                    this.saveStudents();
+                }
+                
+                this.savePayments();
+                return newPayment;
+            }
+
+            addExpense(expense) {
+                const newExpense = {
+                    id: Date.now(),
+                    ...expense,
+                    month: this.getMonthYear(expense.date)
+                };
+                this.expenses.push(newExpense);
+                this.saveExpenses();
+                return newExpense;
+            }
+
+            getMonthYear(dateString) {
+                const date = new Date(dateString);
+                return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+            }
+
+            getStudentPayments(studentId) {
+                return this.payments.filter(p => p.studentId === studentId);
+            }
+
+            getStudentExpenses(studentId) {
+                return this.expenses.filter(e => e.studentId === studentId);
+            }
+
+            getMonthlyReport(month) {
+                const monthlyPayments = this.payments.filter(p => p.month === month);
+                const monthlyExpenses = this.expenses.filter(e => e.month === month);
+                
+                // Calculate accrued income (payments from previous months applied to this month)
+                const allPayments = this.payments.filter(p => {
+                    const paymentDate = new Date(p.date);
+                    const reportDate = new Date(month + '-01');
+                    return paymentDate <= reportDate;
+                });
+
+                const totalRevenue = monthlyPayments.reduce((sum, p) => sum + p.amount, 0);
+                const accruedRevenue = allPayments.reduce((sum, p) => sum + p.amount, 0);
+                const totalExpenses = monthlyExpenses.reduce((sum, e) => sum + e.amount, 0);
+
+                return {
+                    month,
+                    payments: monthlyPayments,
+                    expenses: monthlyExpenses,
+                    totalRevenue,
+                    accruedRevenue,
+                    totalExpenses,
+                    netIncome: accruedRevenue - totalExpenses,
+                    studentBalances: this.students.map(student => ({
+                        ...student,
+                        payments: this.getStudentPayments(student.id),
+                        expenses: this.getStudentExpenses(student.id)
+                    }))
+                };
+            }
+
+            getTotalRevenue() {
+                return this.payments.reduce((sum, p) => sum + p.amount, 0);
+            }
+
+            getTotalBalance() {
+                return this.students.reduce((sum, s) => sum + s.balance, 0);
+            }
+        }
+
+        // UI Management
+        class SafeStartUI {
+            constructor(manager) {
+                this.manager = manager;
+                this.currentTab = 'students';
+                this.initializeEventListeners();
+                this.loadStudents();
+                this.updateStats();
+            }
+
+            initializeEventListeners() {
+                // Tab navigation
+                document.querySelectorAll('.tab-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        this.switchTab(e.target.dataset.tab);
+                    });
+                });
+
+                // Forms
+                document.getElementById('studentForm').addEventListener('submit', (e) => this.handleStudentForm(e));
+                document.getElementById('paymentForm').addEventListener('submit', (e) => this.handlePaymentForm(e));
+                document.getElementById('expenseForm').addEventListener('submit', (e) => this.handleExpenseForm(e));
+                document.getElementById('reportForm').addEventListener('submit', (e) => this.handleReportForm(e));
+                
+                // Print button
+                document.getElementById('printReport').addEventListener('click', () => window.print());
+
+                // Set current date as default for date inputs
+                const today = new Date().toISOString().split('T')[0];
+                document.getElementById('registrationDate').value = today;
+                document.getElementById('paymentDate').value = today;
+                document.getElementById('expenseDate').value = today;
+
+                // Expense type auto-fill
+                document.getElementById('expenseType').addEventListener('change', (e) => {
+                    if (e.target.value === 'PDL Booking') {
+                        document.getElementById('expenseAmount').value = 750;
+                    } else if (e.target.value === 'Test Booking') {
+                        document.getElementById('expenseAmount').value = 1050;
+                    }
+                });
+            }
+
+            switchTab(tabName) {
+                // Hide all tabs
+                document.querySelectorAll('.tab-content').forEach(tab => {
+                    tab.classList.add('hidden');
+                });
+                
+                // Show selected tab
+                document.getElementById(`${tabName}-tab`).classList.remove('hidden');
+                
+                // Update tab buttons
+                document.querySelectorAll('.tab-btn').forEach(btn => {
+                    if (btn.dataset.tab === tabName) {
+                        btn.classList.add('bg-white', 'text-blue-600', 'shadow-sm');
+                    } else {
+                        btn.classList.remove('bg-white', 'text-blue-600', 'shadow-sm');
+                    }
+                });
+
+                this.currentTab = tabName;
+
+                // Load relevant data when switching tabs
+                if (tabName === 'payments') {
+                    this.loadPaymentStudents();
+                    this.loadPayments();
+                } else if (tabName === 'expenses') {
+                    this.loadExpenseStudents();
+                    this.loadExpenses();
+                } else if (tabName === 'students') {
+                    this.loadStudents();
+                }
+            }
+
+            handleStudentForm(e) {
+                e.preventDefault();
+                const formData = new FormData(e.target);
+                const student = {
+                    name: document.getElementById('studentName').value,
+                    registrationDate: document.getElementById('registrationDate').value,
+                    courseFee: parseFloat(document.getElementById('courseFee').value),
+                    chargeNotes: document.getElementById('chargeNotes').value
+                };
+
+                this.manager.addStudent(student);
+                this.loadStudents();
+                this.updateStats();
+                e.target.reset();
+                
+                // Show success message
+                this.showNotification('Student registered successfully!', 'success');
+            }
+
+            handlePaymentForm(e) {
+                e.preventDefault();
+                const studentSelect = document.getElementById('paymentStudent');
+                const studentId = parseInt(studentSelect.value);
+                
+                if (!studentId) {
+                    this.showNotification('Please select a student', 'error');
+                    return;
+                }
+
+                const payment = {
+                    studentId: studentId,
+                    studentName: studentSelect.options[studentSelect.selectedIndex].text,
+                    date: document.getElementById('paymentDate').value,
+                    amount: parseFloat(document.getElementById('paymentAmount').value),
+                    method: document.getElementById('paymentMethod').value
+                };
+
+                this.manager.addPayment(payment);
+                this.loadPayments();
+                this.updateStats();
+                e.target.reset();
+                
+                this.showNotification('Payment recorded successfully!', 'success');
+            }
+
+            handleExpenseForm(e) {
+                e.preventDefault();
+                const studentSelect = document.getElementById('expenseStudent');
+                const studentId = studentSelect.value ? parseInt(studentSelect.value) : null;
+                const studentName = studentId ? studentSelect.options[studentSelect.selectedIndex].text : 'General';
+
+                const expense = {
+                    studentId: studentId,
+                    studentName: studentName,
+                    date: document.getElementById('expenseDate').value,
+                    type: document.getElementById('expenseType').value,
+                    amount: parseFloat(document.getElementById('expenseAmount').value),
+                    description: document.getElementById('expenseDescription').value
+                };
+
+                this.manager.addExpense(expense);
+                this.loadExpenses();
+                this.updateStats();
+                e.target.reset();
+                
+                this.showNotification('Expense recorded successfully!', 'success');
+            }
+
+            handleReportForm(e) {
+                e.preventDefault();
+                const month = document.getElementById('reportMonth').value;
+                if (!month) {
+                    this.showNotification('Please select a month', 'error');
+                    return;
+                }
+
+                const report = this.manager.getMonthlyReport(month);
+                this.displayReport(report);
+            }
+
+            loadStudents() {
+                const studentsList = document.getElementById('studentsList');
+                studentsList.innerHTML = '';
+
+                this.manager.students.forEach(student => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td class="font-medium">${student.name}</td>
+                        <td>${student.registrationDate}</td>
+                        <td>₦${student.courseFee.toLocaleString()}</td>
+                        <td>₦${student.totalPaid.toLocaleString()}</td>
+                        <td class="${student.balance > 0 ? 'text-red-600 font-semibold' : 'text-green-600'}">₦${student.balance.toLocaleString()}</td>
+                        <td>
+                            <span class="px-2 py-1 rounded-full text-xs ${
+                                student.status === 'Paid' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'
+                            }">${student.status}</span>
+                        </td>
+                        <td>
+                            <button class="text-blue-600 hover:text-blue-800 mr-2" onclick="safeStartUI.viewStudentDetails(${student.id})">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="text-red-600 hover:text-red-800" onclick="safeStartUI.deleteStudent(${student.id})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    `;
+                    studentsList.appendChild(row);
+                });
+            }
+
+            loadPaymentStudents() {
+                const select = document.getElementById('paymentStudent');
+                const expenseSelect = document.getElementById('expenseStudent');
+                select.innerHTML = '<option value="">Choose a student...</option>';
+                expenseSelect.innerHTML = '<option value="">General Expense (No Student)</option>';
+
+                this.manager.students.forEach(student => {
+                    const option = document.createElement('option');
+                    option.value = student.id;
+                    option.textContent = `${student.name} (Balance: ₦${student.balance.toLocaleString()})`;
+                    
+                    select.appendChild(option.cloneNode(true));
+                    expenseSelect.appendChild(option.cloneNode(true));
+                });
+            }
+
+            loadExpenseStudents() {
+                this.loadPaymentStudents(); // Reuse the same logic
+            }
+
+            loadPayments() {
+                const paymentsList = document.getElementById('paymentsList');
+                paymentsList.innerHTML = '';
+
+                this.manager.payments.forEach(payment => {
+                    const row = document.createElement('tr');
